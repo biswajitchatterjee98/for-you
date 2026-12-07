@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#4a2c86" />
+  <title>I'm sorry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #3b2068;
+      --ink: #f6f1ff;
+      --muted: #ddd0f2;
+      --line: rgba(246, 241, 255, 0.22);
+      --ember: #e4d0ff;
+      --hot: #f0b7e8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      overflow-x: clip;
+      background: linear-gradient(165deg, #6a45a8 0%, #4a2c86 46%, #32185f 100%);
+      color: var(--ink);
+      font-family: Outfit, sans-serif;
+      font-weight: 300;
+      line-height: 1.5;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(520px circle at var(--x, 70%) var(--y, 18%), rgba(232, 210, 255, 0.38), transparent 42%),
+        radial-gradient(900px circle at 8% 90%, rgba(244, 176, 230, 0.22), transparent 46%);
+    }
+
+    .bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 100%;
+      transform: scaleX(0.14);
+      transform-origin: left;
+      background: var(--ember);
+      z-index: 40;
+    }
+
+    .cursor { display: none; }
+
+    .col {
+      width: min(720px, calc(100% - 40px));
+      margin-inline: auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .page {
+      display: none;
+      min-height: 100svh;
+      align-items: center;
+      padding: 36px 0 112px;
+    }
+
+    .page.on {
+      display: flex;
+      align-items: safe center;
+      overflow: auto;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    h1, h2, h3 {
+      font-family: "Instrument Serif", serif;
+      font-weight: 400;
+      letter-spacing: -0.03em;
+    }
+
+    h1 {
+      margin: 0 0 36px;
+      font-size: clamp(3.6rem, 12vw, 6.4rem);
+      line-height: 0.92;
+    }
+
+    h2 {
+      margin: 8px 0 16px;
+      font-size: clamp(2.2rem, 5vw, 3.3rem);
+      line-height: 0.95;
+    }
+
+    h3 {
+      margin: 0 0 4px;
+      font-size: 1.7rem;
+    }
+
+    p { margin: 0 0 0.9em; font-size: 1.12rem; }
+
+    .deck { color: var(--muted); max-width: 28rem; }
+
+    .opening { margin-top: 28px; max-width: 36rem; }
+
+    .opening p { margin: 0 0 0.75em; }
+
+    .marked {
+      margin: 0.4em 0 1em;
+      padding-left: 16px;
+      border-left: 2px solid var(--hot);
+    }
+
+    .vow {
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .vow:last-child { border-bottom: 1px solid var(--line); }
+
+    .vow p { margin: 0; color: var(--muted); font-size: 1.02rem; }
+
+    .mascot {
+      width: 108px;
+      height: 108px;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .ask h2 { font-style: italic; margin-bottom: 12px; }
+
+    .ask .deck { margin: 0 0 48px; }
+
+    .actions { display: grid; gap: 12px; max-width: 520px; }
+
+    button, .nav-btn {
+      font: inherit;
+      font-size: 1.02rem;
+      text-align: left;
+      padding: 16px 18px;
+      min-height: 52px;
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    .yes { background: var(--ink); color: var(--bg); border: 0; }
+    .later { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+
+    button:focus-visible, .nav-btn:focus-visible {
+      outline: 2px solid var(--ember);
+      outline-offset: 3px;
+    }
+
+    .kr {
+      font-family: "Instrument Serif", serif;
+      font-style: italic;
+    }
+
+    .pager {
+      position: fixed;
+      z-index: 25;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 0 7vw calc(20px + env(safe-area-inset-bottom));
+      background: linear-gradient(transparent, rgba(50, 24, 95, 0.9) 42%);
+    }
+
+    .pager-bar {
+      width: min(860px, 100%);
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-top: 14px;
+      border-top: 1px solid rgba(246, 241, 255, 0.35);
+      background: none;
+    }
+
+    .nav-btn {
+      min-width: 0;
+      min-height: 44px;
+      padding: 8px 0;
+      background: none;
+      border: 0;
+      color: var(--ink);
+      font-family: "Instrument Serif", serif;
+      font-size: 1.35rem;
+    }
+
+    #prev { text-align: left; }
+    #next { text-align: right; }
+
+    @media (max-width: 560px) {
+      .nav-btn { font-size: 1.05rem; }
+    }
+
+    .nav-btn:disabled { opacity: 0.28; cursor: default; }
+
+    .scene {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      overflow: auto;
+      background: #2a1548;
+      align-items: center;
+      padding: 48px 0 72px;
+    }
+
+    .scene.show { display: flex; }
+
+    .bloom {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      width: 140vmax;
+      height: 140vmax;
+      margin: -70vmax 0 0 -70vmax;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(244, 226, 255, 0.9) 0%, rgba(154, 104, 214, 0.35) 36%, transparent 62%);
+      opacity: 0;
+    }
+
+    .waiting .bloom {
+      background: radial-gradient(circle, rgba(214, 190, 245, 0.45) 0%, transparent 58%);
+    }
+
+    .scene .col { z-index: 1; }
+    .scene p { max-width: 36rem; font-size: 1.2rem; }
+
+    @media (min-width: 900px) {
+      .col { width: min(860px, calc(100% - 96px)); }
+      .hero-main {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) 140px;
+        gap: 24px;
+        align-items: end;
+      }
+      .hero-main .mascot { justify-self: end; margin: 0; }
+      .actions { grid-template-columns: 1fr 1fr; }
+      .vow-grid {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        gap: 18px;
+        align-items: center;
+      }
+    }
+
+    @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      .has-cursor, .has-cursor button { cursor: none; }
+      .cursor {
+        display: block;
+        position: fixed;
+        z-index: 50;
+        width: 14px;
+        height: 14px;
+        border: 1px solid var(--ink);
+        border-radius: 50%;
+        pointer-events: none;
+        mix-blend-mode: difference;
+        transition: width 0.25s ease, height 0.25s ease, background 0.25s ease;
+      }
+      .has-cursor.cursor-hot .cursor {
+        width: 64px;
+        height: 64px;
+        background: rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .page.on .col { animation: enter 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
+      .mascot { animation: float 3.4s ease-in-out infinite; }
+      .scene.show .bloom { animation: bloom 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+      .scene.show h2 { animation: enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+      .scene.show p { animation: enter 0.8s ease both; }
+      .scene.show p:nth-of-type(1) { animation-delay: 0.3s; }
+      .scene.show p:nth-of-type(2) { animation-delay: 0.5s; }
+      .scene.show p:nth-of-type(3) { animation-delay: 0.7s; }
+    }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes bloom {
+      from { opacity: 0; transform: scale(0.15); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar" id="bar"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
+
+  <section class="page on" data-step="1">
+    <div class="col hero-main">
+      <div>
+        <div class="meta"><span>For you</span><span>More than five years</span></div>
+        <p class="kr">미안해요 (I'm sorry)</p>
+        <h1>I'm<br>sorry.</h1>
+        <p class="deck">For the bad things I did, and for the trust you kept anyway.</p>
+        <div class="opening">
+          <p>I made this for you. I want you to feel how sorry I am, and how much <span class="kr">고치고 싶어</span> (I want to fix it). It is broken because of me.</p>
+          <p>I am not sending this to make you feel bad, or guilty. That is not why I made it.</p>
+        </div>
+      </div>
+      <svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="34" cy="34" r="16" fill="#f6f1ff"/>
+        <circle cx="86" cy="34" r="16" fill="#f6f1ff"/>
+        <circle cx="60" cy="62" r="34" fill="#f6f1ff"/>
+        <circle cx="48" cy="58" r="4" fill="#3b2068"/>
+        <circle cx="72" cy="58" r="4" fill="#3b2068"/>
+        <ellipse cx="60" cy="70" rx="7" ry="5" fill="#e7b6c9"/>
+        <path d="M60 78c8 7 16 6 18 2" fill="none" stroke="#3b2068" stroke-width="2" stroke-linecap="round"/>
+        <path d="M42 88c6 10 30 10 36 0" fill="#f0b7e8"/>
+        <path d="M78 86c8-2 16 6 12 14-8 2-16-4-18-10z" fill="#e85d8c"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="page" data-step="2">
+    <div class="col">
+      <svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M60 100c-22-14-36-30-36-48a20 20 0 0 1 36-12 20 20 0 0 1 36 12c0 18-14 34-36 48z" fill="#f0b7e8"/>
+        <path d="M60 88c-14-10-22-20-22-32a12 12 0 0 1 22-7 12 12 0 0 1 22 7c0 12-8 22-22 32z" fill="#fff"/>
+      </svg>
+      <h2>What I did</h2>
+      <p><span class="kr">함께</span> (together). We have been together for more than five years. That is longer than any drama we have finished.</p>
+      <div class="marked">
+        <p><span class="kr">후회해요</span> (I regret it). I am really sorry for the bad things I did to you. For the past three or four months I behaved badly. I was careless with your time, your feelings, and the place you should have had with me. Those months were my fault, and I am not going to explain them away.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" data-step="3">
+    <div class="col">
+      <svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M28 46l14-22 10 16M92 46L78 24l-10 16" fill="#f6f1ff"/>
+        <circle cx="60" cy="64" r="30" fill="#f6f1ff"/>
+        <path d="M44 24l8 18M76 24l-8 18" fill="none" stroke="#f6f1ff" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="50" cy="62" r="3.5" fill="#3b2068"/>
+        <circle cx="70" cy="62" r="3.5" fill="#3b2068"/>
+        <path d="M52 74h16" stroke="#e85d8c" stroke-width="2" stroke-linecap="round"/>
+        <path d="M36 70h-10M84 70h10M38 80h-8M82 80h8" stroke="#3b2068" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M86 40c6-8 16-6 14 2-4 2-10 0-14-2z" fill="#e85d8c"/>
+      </svg>
+      <h2>You kept hoping</h2>
+      <p><span class="kr">고마워요</span> (thank you). And still you kept trusting me. You kept hoping we had a better future. I see that. I do not take it lightly.</p>
+      <p>I am not writing this to force you. I don't want to force you. I am telling you how I feel, and I am trying my best to fix what I broke.</p>
+    </div>
+  </section>
+
+  <section class="page" data-step="4">
+    <div class="col">
+      <svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="36" cy="36" r="14" fill="#1c1228"/>
+        <circle cx="84" cy="36" r="14" fill="#1c1228"/>
+        <circle cx="60" cy="64" r="32" fill="#f6f1ff"/>
+        <ellipse cx="46" cy="62" rx="10" ry="12" fill="#1c1228"/>
+        <ellipse cx="74" cy="62" rx="10" ry="12" fill="#1c1228"/>
+        <circle cx="48" cy="62" r="3" fill="#f6f1ff"/>
+        <circle cx="76" cy="62" r="3" fill="#f6f1ff"/>
+        <ellipse cx="60" cy="74" rx="5" ry="4" fill="#1c1228"/>
+      </svg>
+      <h2>What I promise</h2>
+      <p><span class="kr">약속할게</span> (I promise).</p>
+      <article class="vow"><div class="vow-grid"><h3>Priority</h3><p><span class="kr">네가 우선이야</span> (you come first). My office is a part of my life, not my whole life. You are the most valuable person in this world to me, and I will spend my time with you like that is true.</p></div></article>
+      <article class="vow"><div class="vow-grid"><h3>Time</h3><p>I will give you time, and I will keep it. Not whatever is left after work. Time I chose for you, on ordinary days and on weekends.</p></div></article>
+      <article class="vow"><div class="vow-grid"><h3>Effort</h3><p><span class="kr">잘할게</span> (I'll do better). I will do the small things you care about, the things you love, and the things you want. If something is bothering me, I will tell you. I will not pretend.</p></div></article>
+      <article class="vow"><div class="vow-grid"><h3>Boundaries</h3><p>I will set boundaries with my habits and with anything that keeps pulling me away from you. I will keep those lines, so you are not the one paying for them.</p></div></article>
+    </div>
+  </section>
+
+  <section class="page" data-step="5">
+    <div class="col">
+      <svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
+        <ellipse cx="78" cy="78" rx="24" ry="16" fill="#f6f1ff"/>
+        <circle cx="58" cy="58" r="24" fill="#f6f1ff"/>
+        <path d="M40 40l8-16 8 12M70 36l6-14 10 12" fill="#f6f1ff" stroke="#f6f1ff" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="50" cy="56" r="3" fill="#3b2068"/>
+        <circle cx="66" cy="56" r="3" fill="#3b2068"/>
+        <path d="M54 66c4 3 8 3 12 0" fill="none" stroke="#e85d8c" stroke-width="2" stroke-linecap="round"/>
+        <path d="M82 70c10 2 16 10 12 16" fill="none" stroke="#f6f1ff" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <h2>The days I want with you</h2>
+      <p>You hate bike rides. You still went with me to so many places, because I love them. I have not forgotten that.</p>
+      <p>We can read together, or pick something else we both want to do. On weekends we can go to a spa, play arena games, watch a movie, visit a pet house, or go somewhere with no plan. We can also stay home. Cook. Play a game. Watch a <span class="kr">드라마</span> (kdrama). Gossip about someone else.</p>
+    </div>
+  </section>
+
+  <section class="page" data-step="6">
+    <div class="col">
+      <svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M60 98C28 74 16 56 16 40a18 18 0 0 1 32-11c4 6 8 10 12 14 4-4 8-8 12-14a18 18 0 0 1 32 11c0 16-12 34-44 58z" fill="#e85d8c"/>
+      </svg>
+      <h2>How I feel</h2>
+      <p>You might think this is too many changes for me. I still want it. I want to be a better version of myself. A better person, and a better partner.</p>
+      <p><span class="kr">사랑해요</span> (I love you). I want to spend <span class="kr">평생</span> (the rest of my life) with you. I love you 3000, and I seriously want to marry you. That is how I feel. It is not something I am putting on you.</p>
+      <p>If you can forgive me, and give me <span class="kr">한 번 더</span> (one more chance), I only want that chance <span class="kr">진심으로</span> (from the heart).</p>
+    </div>
+  </section>
+
+  <section class="page ask" id="ask" data-step="7">
+    <div class="col">
+      <p class="kr">용서해 줄래 (will you forgive me)</p>
+      <h2>Can you forgive me?</h2>
+      <p class="deck">A second chance, only if you want to give it. I will not push.</p>
+      <div class="actions">
+        <button class="yes" type="button" id="forgive">Yes, I forgive you</button>
+        <button class="later" type="button" id="wait">Not yet. I need time</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" id="pager">
+    <div class="pager-bar">
+      <button class="nav-btn" type="button" id="prev">이전 (Previous)</button>
+      <button class="nav-btn" type="button" id="next">다음 (Next)</button>
+    </div>
+  </nav>
+
+  <section class="scene forgiven" id="yes-reply" hidden>
+    <div class="bloom" aria-hidden="true"></div>
+    <div class="col">
+      <h2>Thank you.</h2>
+      <p><span class="kr">정말 고마워요</span> (thank you, truly). Thank you for trusting me when I had not earned it, and for giving me another chance. I am grateful, from the bottom of my heart.</p>
+      <p>I know this does not erase what I did. I will not treat it like it does. I will fix it the only way that counts. With time, with the small things, and by telling you the truth.</p>
+      <p>I love you 3000. I will spend the rest of my life earning this chance.</p>
+    </div>
+  </section>
+
+  <section class="scene waiting" id="wait-reply" hidden>
+    <div class="bloom" aria-hidden="true"></div>
+    <div class="col">
+      <h2>It's okay.</h2>
+      <p><span class="kr">괜찮아</span> (it's okay). <span class="kr">기다릴게</span> (I'll wait). <span class="kr">소중해</span> (you are precious). You mean a lot to me. You kept hoping for us, and that already means more than I can say.</p>
+      <p>Take your time. I am not forcing this, and I will not. It is okay that you are taking your time.</p>
+      <p>I am still sorry. I still love you. I will keep trying to be better, whether you are ready today or later.</p>
+    </div>
+  </section>
+
+  <script>
+    const fine = window.matchMedia("(pointer: fine)").matches;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const cursor = document.getElementById("cursor");
+    const bar = document.getElementById("bar");
+    const root = document.documentElement;
+    const pages = Array.prototype.slice.call(document.querySelectorAll(".page"));
+    const prev = document.getElementById("prev");
+    const next = document.getElementById("next");
+    let index = 0;
+    let x = window.innerWidth * 0.72;
+    let y = window.innerHeight * 0.28;
+    let tx = x;
+    let ty = y;
+
+    function render() {
+      pages.forEach(function (page, step) {
+        page.classList.toggle("on", step === index);
+      });
+      prev.disabled = index === 0;
+      next.disabled = index === pages.length - 1;
+      bar.style.transform = "scaleX(" + ((index + 1) / pages.length) + ")";
+      window.scrollTo(0, 0);
+    }
+
+    prev.addEventListener("click", function () {
+      if (index > 0) {
+        index -= 1;
+        render();
+      }
+    });
+
+    next.addEventListener("click", function () {
+      if (index < pages.length - 1) {
+        index += 1;
+        render();
+      }
+    });
+
+    render();
+
+    if (fine && !reduce) {
+      document.body.classList.add("has-cursor");
+      window.addEventListener("pointermove", function (event) {
+        tx = event.clientX;
+        ty = event.clientY;
+        root.style.setProperty("--x", event.clientX + "px");
+        root.style.setProperty("--y", event.clientY + "px");
+        const hot = event.target.closest("button");
+        document.body.classList.toggle("cursor-hot", Boolean(hot));
+      });
+      function follow() {
+        x += (tx - x) * 0.18;
+        y += (ty - y) * 0.18;
+        cursor.style.transform = "translate(" + x + "px, " + y + "px) translate(-50%, -50%)";
+        window.requestAnimationFrame(follow);
+      }
+      follow();
+    }
+
+    function answer(which) {
+      document.getElementById("pager").hidden = true;
+      document.getElementById("ask").hidden = true;
+      which.hidden = false;
+      which.classList.add("show");
+      const heading = which.querySelector("h2");
+      heading.setAttribute("tabindex", "-1");
+      heading.focus();
+    }
+
+    document.getElementById("forgive").addEventListener("click", function () {
+      answer(document.getElementById("yes-reply"));
+    });
+
+    document.getElementById("wait").addEventListener("click", function () {
+      answer(document.getElementById("wait-reply"));
+    });
+  </script>
+</body>
+</html>
